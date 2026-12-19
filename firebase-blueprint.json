@@ -1,0 +1,983 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Compte utilisateur U.E.M. (profil public et rôle RBAC géré par l'administration).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "firstName": { "type": "string", "maxLength": 60 },
+        "lastName": { "type": "string", "maxLength": 60 },
+        "uemCode": { "type": "string", "maxLength": 40 },
+        "jobTitle": { "type": "string", "maxLength": 100 },
+        "role": {
+          "type": "string",
+          "enum": [
+            "super_admin",
+            "direction_generale",
+            "direction_administrative",
+            "admin_rh",
+            "responsable_recrutement",
+            "responsable_formation",
+            "direction_financiere",
+            "agent_administratif",
+            "professionnel",
+            "etablissement",
+            "etudiant"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "active", "verified", "suspended", "blocked", "disabled"]
+        },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "organization": { "type": "string", "maxLength": 160 },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Données personnelles sensibles (PII) isolées en sous-collection privée.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 240 },
+        "city": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Source de vérité RBAC pour les comptes administrateurs et de direction.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": {
+          "type": "string",
+          "enum": [
+            "super_admin",
+            "direction_generale",
+            "direction_administrative",
+            "admin_rh",
+            "responsable_recrutement",
+            "responsable_formation",
+            "direction_financiere",
+            "agent_administratif"
+          ]
+        },
+        "active": { "type": "boolean" },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "active", "grantedBy", "createdAt", "updatedAt"]
+    },
+    "Professional": {
+      "title": "Professional",
+      "description": "Dossier et CV numérique d'un professionnel de santé.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uemId": { "type": "string", "maxLength": 40 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "gender": { "type": "string", "maxLength": 30 },
+        "birthDate": { "type": "string", "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 240 },
+        "province": { "type": "string", "maxLength": 80 },
+        "commune": { "type": "string", "maxLength": 80 },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "professionType": { "type": "string", "maxLength": 80 },
+        "licenseNumber": { "type": "string", "maxLength": 80 },
+        "yearsExperience": { "type": "number" },
+        "city": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "photoDataUrl": { "type": "string", "maxLength": 260000 },
+        "trainingInstitutions": { "type": "string", "maxLength": 1000 },
+        "academicBackground": { "type": "string", "maxLength": 1500 },
+        "summary": { "type": "string", "maxLength": 1500 },
+        "skills": { "type": "string", "maxLength": 600 },
+        "diplomas": { "type": "string", "maxLength": 1000 },
+        "experiences": { "type": "string", "maxLength": 2000 },
+        "desiredContractType": { "type": "string", "maxLength": 60 },
+        "desiredZone": { "type": "string", "maxLength": 120 },
+        "lookingForJob": { "type": "boolean" },
+        "documentsRef": { "type": "string", "maxLength": 1000 },
+        "availability": { "type": "string", "enum": ["available", "placed", "unavailable"] },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fullName", "specialty", "availability", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "Establishment": {
+      "title": "Establishment",
+      "description": "Structure sanitaire ou établissement de soins partenaire.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uemId": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "facilityType": { "type": "string", "maxLength": 80 },
+        "registrationNumber": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 240 },
+        "province": { "type": "string", "maxLength": 80 },
+        "commune": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "responsibleName": { "type": "string", "maxLength": 120 },
+        "responsibleRole": { "type": "string", "maxLength": 80 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "services": { "type": "string", "maxLength": 1000 },
+        "staffNeeds": { "type": "string", "maxLength": 1000 },
+        "openPositions": { "type": "number" },
+        "desiredProfiles": { "type": "string", "maxLength": 800 },
+        "desiredSpecialties": { "type": "string", "maxLength": 800 },
+        "desiredContractType": { "type": "string", "maxLength": 80 },
+        "recruitmentConditions": { "type": "string", "maxLength": 1000 },
+        "partnershipStatus": { "type": "string", "enum": ["prospect", "actif", "suspendu", "archive"] },
+        "documentsRef": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "facilityType", "responsibleName", "status", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Profil académique d'un étudiant ou stagiaire en sciences de la santé.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "institution": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "studyLevel": { "type": "string", "maxLength": 80 },
+        "fieldOfStudy": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["active", "in_internship", "graduated"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fullName", "institution", "studyLevel", "fieldOfStudy", "status", "createdAt", "updatedAt"]
+    },
+    "JobOffer": {
+      "title": "JobOffer",
+      "description": "Offre d'emploi ou besoin en personnel médical publié par un établissement ou U.E.M.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "establishmentName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "hideEstablishmentName": { "type": "boolean" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "profession": { "type": "string", "maxLength": 80 },
+        "specialty": { "type": "string", "maxLength": 100 },
+        "contractType": { "type": "string", "enum": ["CDI", "CDD", "Vacation", "Remplacement", "Stage"] },
+        "location": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "requirements": { "type": "string", "maxLength": 1200 },
+        "qualifications": { "type": "string", "maxLength": 1000 },
+        "minExperience": { "type": "number" },
+        "skills": { "type": "string", "maxLength": 800 },
+        "workingConditions": { "type": "string", "maxLength": 800 },
+        "deadlineDate": { "type": "string", "maxLength": 30 },
+        "applicationInstructions": { "type": "string", "maxLength": 800 },
+        "recruitmentRef": { "type": "string", "maxLength": 60 },
+        "positions": { "type": "number" },
+        "archived": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published", "paused", "closed", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "establishmentName", "title", "specialty", "contractType", "location", "status", "createdAt", "updatedAt"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "Candidature d'un professionnel à une offre d'emploi.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "maxLength": 40 },
+        "applicantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicantName": { "type": "string", "maxLength": 120 },
+        "applicantUemId": { "type": "string", "maxLength": 40 },
+        "profession": { "type": "string", "maxLength": 80 },
+        "specialty": { "type": "string", "maxLength": 100 },
+        "jobOfferId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobTitle": { "type": "string", "maxLength": 140 },
+        "establishmentOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "establishmentName": { "type": "string", "maxLength": 160 },
+        "motivation": { "type": "string", "maxLength": 2000 },
+        "documentsRef": { "type": "string", "maxLength": 1000 },
+        "interviewDate": { "type": "string", "maxLength": 40 },
+        "interviewLocation": { "type": "string", "maxLength": 200 },
+        "interviewNotes": { "type": "string", "maxLength": 1000 },
+        "startServiceDate": { "type": "string", "maxLength": 30 },
+        "integrationNotes": { "type": "string", "maxLength": 1000 },
+        "establishmentDecision": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "establishmentDecisionNote": { "type": "string", "maxLength": 1000 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "submitted", "candidature_envoyee", "nouvelle_demande", "en_attente", "en_etude",
+            "en_cours_examen", "reviewing", "candidature_en_cours", "preselectionnee",
+            "entretien_programme", "shortlisted", "selectionne", "retenue", "place",
+            "accepted", "non_retenue", "refuse", "rejected", "retiree_candidat", "suspendu"
+          ]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicantId", "applicantName", "jobOfferId", "jobTitle", "establishmentOwnerId", "status", "createdAt", "updatedAt"]
+    },
+    "Recruitment": {
+      "title": "Recruitment",
+      "description": "Dossier ou demande de recrutement piloté par U.E.M. pour un établissement.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "maxLength": 40 },
+        "requesterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "establishmentName": { "type": "string", "maxLength": 160 },
+        "positionTitle": { "type": "string", "maxLength": 140 },
+        "profession": { "type": "string", "maxLength": 80 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "headcount": { "type": "number" },
+        "qualifications": { "type": "string", "maxLength": 1000 },
+        "minExperience": { "type": "number" },
+        "skills": { "type": "string", "maxLength": 800 },
+        "contractType": { "type": "string", "maxLength": 60 },
+        "schedule": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 120 },
+        "compensation": { "type": "string", "maxLength": 160 },
+        "desiredStartDate": { "type": "string", "maxLength": 30 },
+        "documentsRef": { "type": "string", "maxLength": 800 },
+        "urgency": { "type": "string", "enum": ["normal", "high", "urgent"] },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open", "nouvelle_demande", "en_attente_examen", "en_etude", "en_cours_traitement",
+            "recherche_candidats", "sourcing", "candidats_proposes", "entretien_en_cours",
+            "entretien_programme", "interviewing", "candidat_selectionne", "selectionne",
+            "demande_satisfaite", "place", "completed", "demande_suspendue", "suspendu",
+            "demande_annulee", "refuse", "cancelled"
+          ]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requesterId", "establishmentName", "positionTitle", "headcount", "urgency", "status", "createdAt", "updatedAt"]
+    },
+    "Placement": {
+      "title": "Placement",
+      "description": "Affectation officielle d'un professionnel au sein d'un établissement.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "maxLength": 40 },
+        "applicationId": { "type": "string", "maxLength": 128 },
+        "recruitmentRef": { "type": "string", "maxLength": 60 },
+        "professionalId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "professionalName": { "type": "string", "maxLength": 120 },
+        "establishmentOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "establishmentName": { "type": "string", "maxLength": 160 },
+        "roleTitle": { "type": "string", "maxLength": 140 },
+        "functionTitle": { "type": "string", "maxLength": 140 },
+        "selectionDate": { "type": "string", "maxLength": 30 },
+        "startDate": { "type": "string", "maxLength": 30 },
+        "endDate": { "type": "string", "maxLength": 30 },
+        "contractType": { "type": "string", "maxLength": 60 },
+        "agreedConditions": { "type": "string", "maxLength": 1000 },
+        "documentsRef": { "type": "string", "maxLength": 800 },
+        "supervisorName": { "type": "string", "maxLength": 120 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "planned", "active", "completed", "terminated",
+            "en_preparation", "en_attente_validation", "placement_confirme",
+            "attente_prise_service", "en_activite", "suspendu", "termine", "remplacement_necessaire"
+          ]
+        },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["professionalId", "professionalName", "establishmentOwnerId", "establishmentName", "roleTitle", "startDate", "status", "createdAt", "updatedAt"]
+    },
+    "ReplacementRequest": {
+      "title": "ReplacementRequest",
+      "description": "Demande de remplacement temporaire ou urgent par un établissement (sans supprimer le placement initial).",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "maxLength": 40 },
+        "placementId": { "type": "string", "maxLength": 128 },
+        "placementRef": { "type": "string", "maxLength": 60 },
+        "requesterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "professionalName": { "type": "string", "maxLength": 120 },
+        "establishmentName": { "type": "string", "maxLength": 160 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "incidentDate": { "type": "string", "maxLength": 30 },
+        "periodStart": { "type": "string", "maxLength": 30 },
+        "periodEnd": { "type": "string", "maxLength": 30 },
+        "reason": { "type": "string", "maxLength": 1000 },
+        "assignedHandler": { "type": "string", "maxLength": 120 },
+        "replacementCandidate": { "type": "string", "maxLength": 120 },
+        "adoptedSolution": { "type": "string", "maxLength": 1000 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending", "matching", "assigned", "closed",
+            "nouveau", "analyse", "recherche_remplacant", "propose", "remplace", "cloture"
+          ]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requesterId", "establishmentName", "specialty", "periodStart", "status", "createdAt", "updatedAt"]
+    },
+    "Interview": {
+      "title": "Interview",
+      "description": "Entretien de recrutement planifié avec suivi des participants et décision humaine.",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string", "maxLength": 128 },
+        "candidateId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateName": { "type": "string", "maxLength": 120 },
+        "establishmentOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "establishmentName": { "type": "string", "maxLength": 160 },
+        "jobTitle": { "type": "string", "maxLength": 140 },
+        "scheduledAt": { "type": "string", "maxLength": 40 },
+        "locationOrLink": { "type": "string", "maxLength": 240 },
+        "participants": { "type": "string", "maxLength": 400 },
+        "results": { "type": "string", "maxLength": 1000 },
+        "observations": { "type": "string", "maxLength": 1000 },
+        "finalDecision": { "type": "string", "enum": ["en_attente", "retenu", "non_retenu", "a_revoir"] },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["programme", "confirme", "realise", "reporte", "annule"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["candidateId", "candidateName", "establishmentOwnerId", "jobTitle", "scheduledAt", "locationOrLink", "createdBy", "status", "createdAt", "updatedAt"]
+    },
+    "FollowUp": {
+      "title": "FollowUp",
+      "description": "Suivi post-placement d'un professionnel de santé.",
+      "type": "object",
+      "properties": {
+        "placementId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "placementRef": { "type": "string", "maxLength": 60 },
+        "professionalId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "professionalName": { "type": "string", "maxLength": 120 },
+        "establishmentOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "establishmentName": { "type": "string", "maxLength": 160 },
+        "followUpType": {
+          "type": "string",
+          "enum": [
+            "prise_de_service", "evaluation_integration", "contact_professionnel",
+            "contact_etablissement", "signalement_difficulte", "rapport_administratif"
+          ]
+        },
+        "followUpDate": { "type": "string", "maxLength": 30 },
+        "nextFollowUpDate": { "type": "string", "maxLength": 30 },
+        "satisfactionScore": { "type": "number" },
+        "difficulties": { "type": "string", "maxLength": 1000 },
+        "observations": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["planifie", "realise", "en_retard"] },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["placementId", "professionalId", "professionalName", "establishmentOwnerId", "establishmentName", "followUpType", "followUpDate", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Contract": {
+      "title": "Contract",
+      "description": "Contrat de placement ou de collaboration géré par U.E.M.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "maxLength": 60 },
+        "categoryCode": { "type": "string", "maxLength": 4 },
+        "professionalId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "professionalName": { "type": "string", "maxLength": 120 },
+        "establishmentOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "establishmentName": { "type": "string", "maxLength": 160 },
+        "contractType": { "type": "string", "enum": ["CDI", "CDD", "Vacation", "Remplacement", "Convention"] },
+        "parties": { "type": "string", "maxLength": 300 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "duration": { "type": "string", "maxLength": 60 },
+        "signatureStatus": { "type": "string", "enum": ["prepare", "en_attente_signature", "imprime_signe_main", "signature_electronique"] },
+        "confidentiality": { "type": "string", "enum": ["public_interne", "interne", "confidentiel", "direction_strict"] },
+        "archived": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft", "active", "expired", "terminated",
+            "brouillon", "en_revision", "en_attente_signature", "signe",
+            "actif", "suspendu", "expire", "resilie", "archive"
+          ]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reference", "professionalId", "professionalName", "establishmentOwnerId", "establishmentName", "contractType", "startDate", "status", "createdAt", "updatedAt"]
+    },
+    "TrainingProgram": {
+      "title": "TrainingProgram",
+      "description": "Programme de formation continue ou renforcement des capacités.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 100 },
+        "instructor": { "type": "string", "maxLength": 120 },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "duration": { "type": "string", "maxLength": 60 },
+        "capacity": { "type": "number" },
+        "location": { "type": "string", "maxLength": 120 },
+        "materialsRef": { "type": "string", "maxLength": 500 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["draft", "published", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "title", "category", "startDate", "duration", "status", "createdAt", "updatedAt"]
+    },
+    "TrainingEnrollment": {
+      "title": "TrainingEnrollment",
+      "description": "Inscription d'un professionnel ou étudiant à une formation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 120 },
+        "trainingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trainingTitle": { "type": "string", "maxLength": 160 },
+        "attended": { "type": "boolean" },
+        "score": { "type": "number" },
+        "certificateIssued": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["requested", "confirmed", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "trainingId", "trainingTitle", "status", "createdAt", "updatedAt"]
+    },
+    "Internship": {
+      "title": "Internship",
+      "description": "Demande et suivi de stage académique ou clinique.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "institution": { "type": "string", "maxLength": 160 },
+        "domain": { "type": "string", "maxLength": 120 },
+        "preferredPeriod": { "type": "string", "maxLength": 80 },
+        "hostEstablishment": { "type": "string", "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["requested", "reviewing", "placed", "completed", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "institution", "domain", "status", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Contribution financière ou paiement (accès strictement restreint Finance/Direction).",
+      "type": "object",
+      "properties": {
+        "recordedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "payerName": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "CDF"] },
+        "method": { "type": "string", "maxLength": 60 },
+        "reference": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["pending", "received", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recordedBy", "payerName", "category", "amount", "currency", "date", "status", "createdAt", "updatedAt"]
+    },
+    "PlacementContribution": {
+      "title": "PlacementContribution",
+      "description": "Suivi des contributions automatiques de placement (15% du salaire net pendant 6 mois — accès restreint Finance).",
+      "type": "object",
+      "properties": {
+        "recordedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "professionalName": { "type": "string", "maxLength": 160 },
+        "establishmentName": { "type": "string", "maxLength": 160 },
+        "netSalary": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "CDF"] },
+        "monthlyContribution": { "type": "number" },
+        "totalSixMonths": { "type": "number" },
+        "monthsPaid": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["active", "completed", "overdue"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "recordedBy", "professionalName", "establishmentName", "netSalary",
+        "currency", "monthlyContribution", "totalSixMonths", "monthsPaid",
+        "startDate", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "FinancialTransaction": {
+      "title": "FinancialTransaction",
+      "description": "Écriture comptable interne (recette ou dépense — accès restreint).",
+      "type": "object",
+      "properties": {
+        "recordedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "direction": { "type": "string", "enum": ["income", "expense"] },
+        "label": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "CDF"] },
+        "date": { "type": "string", "maxLength": 20 },
+        "notes": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recordedBy", "direction", "label", "category", "amount", "currency", "date", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Notification système ciblée par utilisateur.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 600 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "senderId", "title", "body", "read", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Échange interne entre un utilisateur et l'équipe U.E.M.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "recipientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 2000 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "recipientId", "subject", "body", "read", "createdAt", "updatedAt"]
+    },
+    "Partnership": {
+      "title": "Partnership",
+      "description": "Partenariat institutionnel ou convention avec une structure sanitaire.",
+      "type": "object",
+      "properties": {
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerName": { "type": "string", "maxLength": 160 },
+        "partnerType": { "type": "string", "maxLength": 80 },
+        "contactName": { "type": "string", "maxLength": 120 },
+        "signedDate": { "type": "string", "maxLength": 20 },
+        "validUntil": { "type": "string", "maxLength": 20 },
+        "scope": { "type": "string", "maxLength": 1000 },
+        "activities": { "type": "string", "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["negotiation", "active", "expired"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["createdBy", "partnerName", "partnerType", "status", "createdAt", "updatedAt"]
+    },
+    "Evaluation": {
+      "title": "Evaluation",
+      "description": "Suivi et évaluation du personnel placé ou des stagiaires.",
+      "type": "object",
+      "properties": {
+        "evaluatorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "context": { "type": "string", "maxLength": 160 },
+        "score": { "type": "number" },
+        "comments": { "type": "string", "maxLength": 1500 },
+        "period": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["evaluatorId", "subjectId", "subjectName", "score", "period", "createdAt", "updatedAt"]
+    },
+    "DocumentRecord": {
+      "title": "DocumentRecord",
+      "description": "Métadonnées de document professionnel ou administratif protégé.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "docType": {
+          "type": "string",
+          "enum": [
+            "CV", "Diplôme", "Attestation", "Contrat de placement", "Contrat de collaboration",
+            "Contrat de formation", "Règlement intérieur", "Fiche d'inscription",
+            "Lettre administrative", "Convention de partenariat", "Rapport d'activités",
+            "Document du personnel", "Contrat", "Administratif", "Autre"
+          ]
+        },
+        "fileRef": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "archived": { "type": "boolean" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "docType", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "Claim": {
+      "title": "Claim",
+      "description": "Réclamation ou demande d'assistance soumise par un utilisateur.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 80 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "resolution": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "category", "subject", "description", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Journal immuable des opérations sensibles.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "maxLength": 60 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorRole", "action", "targetCollection", "targetId", "summary", "createdAt"]
+    },
+    "Setting": {
+      "title": "Setting",
+      "description": "Paramètres généraux et identité visuelle officielle de U.E.M.",
+      "type": "object",
+      "properties": {
+        "organizationName": { "type": "string", "maxLength": 160 },
+        "slogan": { "type": "string", "maxLength": 160 },
+        "founder": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "city": { "type": "string", "maxLength": 80 },
+        "logoDataUrl": { "type": "string", "maxLength": 450000 },
+        "androidApkUrl": { "type": "string", "maxLength": 500 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationName", "slogan", "updatedAt"]
+    },
+    "TrainingProgramV2": {
+      "title": "TrainingProgramV2",
+      "description": "Programme complet de formation U.E.M.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 160 },
+        "domainName": { "type": "string", "maxLength": 120 },
+        "duration": { "type": "string", "maxLength": 80 },
+        "availableSeats": { "type": "number" },
+        "participationMode": { "type": "string", "enum": ["presentiel", "en_ligne", "hybride"] },
+        "isPaid": { "type": "boolean" },
+        "startDate": { "type": "string", "maxLength": 30 },
+        "location": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["brouillon", "en_attente_validation", "programme", "publie", "en_cours", "suspendu", "cloture", "termine", "archive"] },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["code", "title", "domainName", "duration", "availableSeats", "participationMode", "isPaid", "startDate", "location", "status", "createdBy"]
+    },
+    "TrainingDomain": {
+      "title": "TrainingDomain",
+      "description": "Domaine de formation modifiable par la direction pédagogique.",
+      "type": "object",
+      "properties": { "name": { "type": "string", "maxLength": 120 }, "description": { "type": "string", "maxLength": 400 }, "createdBy": { "type": "string", "maxLength": 128 } },
+      "required": ["name", "createdBy"]
+    },
+    "Trainer": {
+      "title": "Trainer",
+      "description": "Profil formateur U.E.M.",
+      "type": "object",
+      "properties": { "code": { "type": "string" }, "userId": { "type": "string" }, "fullName": { "type": "string", "maxLength": 120 }, "profession": { "type": "string" }, "specialty": { "type": "string" }, "status": { "type": "string", "enum": ["actif", "inactif", "suspendu"] } },
+      "required": ["code", "fullName", "profession", "specialty", "status"]
+    },
+    "TrainingRegistration": {
+      "title": "TrainingRegistration",
+      "description": "Inscription participant à une formation.",
+      "type": "object",
+      "properties": { "code": { "type": "string" }, "programId": { "type": "string" }, "userId": { "type": "string" }, "fullName": { "type": "string" }, "status": { "type": "string", "enum": ["nouvelle_inscription", "en_attente_validation", "dossier_incomplet", "accepte", "refuse", "liste_attente", "inscrit_definitivement", "desistement"] } },
+      "required": ["code", "programId", "userId", "fullName", "status"]
+    },
+    "TrainingSession": {
+      "title": "TrainingSession",
+      "description": "Session de formation planifiée.",
+      "type": "object",
+      "properties": { "code": { "type": "string" }, "programId": { "type": "string" }, "startDate": { "type": "string" }, "mode": { "type": "string", "enum": ["presentiel", "en_ligne", "hybride"] }, "status": { "type": "string" } },
+      "required": ["code", "programId", "startDate", "mode", "status"]
+    },
+    "TrainingSchedule": {
+      "title": "TrainingSchedule",
+      "description": "Événement d'emploi du temps / calendrier pédagogique.",
+      "type": "object",
+      "properties": { "title": { "type": "string" }, "eventType": { "type": "string" }, "startDateTime": { "type": "string" } },
+      "required": ["title", "eventType", "startDateTime"]
+    },
+    "TrainingResource": {
+      "title": "TrainingResource",
+      "description": "Support pédagogique publié (PDF, vidéo, présentation, exercice).",
+      "type": "object",
+      "properties": { "programId": { "type": "string" }, "title": { "type": "string" }, "resourceType": { "type": "string" }, "fileUrl": { "type": "string" }, "visibleToParticipants": { "type": "boolean" } },
+      "required": ["programId", "title", "resourceType", "fileUrl", "visibleToParticipants"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Pointage de présence à une séance de formation.",
+      "type": "object",
+      "properties": { "programId": { "type": "string" }, "participantUserId": { "type": "string" }, "attendanceDate": { "type": "string" }, "status": { "type": "string", "enum": ["present", "absent", "retard", "absence_justifiee"] } },
+      "required": ["programId", "participantUserId", "attendanceDate", "status"]
+    },
+    "TrainingAssessment": {
+      "title": "TrainingAssessment",
+      "description": "Évaluation pédagogique.",
+      "type": "object",
+      "properties": { "programId": { "type": "string" }, "title": { "type": "string" }, "assessmentType": { "type": "string" }, "maxScore": { "type": "number" } },
+      "required": ["programId", "title", "assessmentType", "maxScore"]
+    },
+    "TrainingResult": {
+      "title": "TrainingResult",
+      "description": "Résultat individuel soumis à validation pédagogique humaine.",
+      "type": "object",
+      "properties": { "assessmentId": { "type": "string" }, "participantUserId": { "type": "string" }, "score": { "type": "number" }, "pedagogicallyValidated": { "type": "boolean" }, "published": { "type": "boolean" } },
+      "required": ["assessmentId", "participantUserId", "score", "pedagogicallyValidated", "published"]
+    },
+    "PracticalInternship": {
+      "title": "PracticalInternship",
+      "description": "Stage pratique et encadrement en établissement partenaire.",
+      "type": "object",
+      "properties": { "code": { "type": "string" }, "participantName": { "type": "string" }, "establishmentName": { "type": "string" }, "supervisorName": { "type": "string" }, "status": { "type": "string" } },
+      "required": ["code", "participantName", "establishmentName", "supervisorName", "status"]
+    },
+    "TrainingCertificate": {
+      "title": "TrainingCertificate",
+      "description": "Attestation ou certificat officiel U.E.M. vérifiable par code unique / QR.",
+      "type": "object",
+      "properties": { "certificateNumber": { "type": "string" }, "certificateType": { "type": "string" }, "beneficiaryName": { "type": "string" }, "programTitle": { "type": "string" }, "status": { "type": "string", "enum": ["valide", "revoque"] } },
+      "required": ["certificateNumber", "certificateType", "beneficiaryName", "programTitle", "status"]
+    },
+    "TrainingPayment": {
+      "title": "TrainingPayment",
+      "description": "Suivi administratif et financier des formations (accès strict Finance/Direction).",
+      "type": "object",
+      "properties": { "code": { "type": "string" }, "programId": { "type": "string" }, "amountPaid": { "type": "number" }, "balanceDue": { "type": "number" }, "currency": { "type": "string", "enum": ["USD", "CDF"] }, "status": { "type": "string" } },
+      "required": ["code", "programId", "amountPaid", "balanceDue", "currency", "status"]
+    },
+    "TrainingNotification": {
+      "title": "TrainingNotification",
+      "description": "Notification ciblée liée aux événements de formation.",
+      "type": "object",
+      "properties": { "recipientId": { "type": "string" }, "senderId": { "type": "string" }, "eventType": { "type": "string" }, "title": { "type": "string" }, "body": { "type": "string" }, "read": { "type": "boolean" } },
+      "required": ["recipientId", "senderId", "eventType", "title", "body", "read"]
+    },
+    "AdministrativeDocument": {
+      "title": "AdministrativeDocument",
+      "description": "Bibliothèque des documents officiels U.E.M. avec confidentialité et versions.",
+      "type": "object",
+      "properties": { "reference": { "type": "string" }, "title": { "type": "string" }, "category": { "type": "string" }, "confidentiality": { "type": "string" }, "status": { "type": "string" } },
+      "required": ["reference", "title", "category", "confidentiality", "status"]
+    },
+    "DocumentCategory": {
+      "title": "DocumentCategory",
+      "description": "Catégories documentaires personnalisables.",
+      "type": "object",
+      "properties": { "name": { "type": "string" }, "createdBy": { "type": "string" } },
+      "required": ["name", "createdBy"]
+    },
+    "ContractTemplate": {
+      "title": "ContractTemplate",
+      "description": "Modèles contractuels originaux protégés.",
+      "type": "object",
+      "properties": { "code": { "type": "string" }, "title": { "type": "string" }, "categoryCode": { "type": "string" }, "version": { "type": "number" } },
+      "required": ["code", "title", "categoryCode", "version"]
+    },
+    "ContractSignature": {
+      "title": "ContractSignature",
+      "description": "Suivi des signataires et du mode de signature (préparé / manuscrit / électronique).",
+      "type": "object",
+      "properties": { "contractId": { "type": "string" }, "signerName": { "type": "string" }, "method": { "type": "string" }, "status": { "type": "string" } },
+      "required": ["contractId", "signerName", "method", "status"]
+    },
+    "Partner": {
+      "title": "Partner",
+      "description": "Répertoire des partenaires institutionnels (11 catégories).",
+      "type": "object",
+      "properties": { "code": { "type": "string" }, "organizationName": { "type": "string" }, "partnerType": { "type": "string" }, "status": { "type": "string" } },
+      "required": ["code", "organizationName", "partnerType", "status"]
+    },
+    "PartnershipAgreement": {
+      "title": "PartnershipAgreement",
+      "description": "Conventions de partenariat et échéances.",
+      "type": "object",
+      "properties": { "reference": { "type": "string" }, "partnerId": { "type": "string" }, "title": { "type": "string" }, "status": { "type": "string" } },
+      "required": ["reference", "partnerId", "title", "status"]
+    },
+    "PartnershipActivity": {
+      "title": "PartnershipActivity",
+      "description": "Suivi des activités, réunions et comptes rendus partenaires.",
+      "type": "object",
+      "properties": { "partnerId": { "type": "string" }, "activityType": { "type": "string" }, "title": { "type": "string" } },
+      "required": ["partnerId", "activityType", "title"]
+    },
+    "IncomingMail": {
+      "title": "IncomingMail",
+      "description": "Registre des courriers entrants.",
+      "type": "object",
+      "properties": { "registrationNumber": { "type": "string" }, "senderName": { "type": "string" }, "subject": { "type": "string" }, "status": { "type": "string" } },
+      "required": ["registrationNumber", "senderName", "subject", "status"]
+    },
+    "OutgoingMail": {
+      "title": "OutgoingMail",
+      "description": "Registre des courriers sortants.",
+      "type": "object",
+      "properties": { "reference": { "type": "string" }, "recipientName": { "type": "string" }, "subject": { "type": "string" }, "status": { "type": "string" } },
+      "required": ["reference", "recipientName", "subject", "status"]
+    },
+    "InternalMemo": {
+      "title": "InternalMemo",
+      "description": "Notes de service, instructions et décisions internes.",
+      "type": "object",
+      "properties": { "reference": { "type": "string" }, "memoType": { "type": "string" }, "title": { "type": "string" }, "confidentiality": { "type": "string" } },
+      "required": ["reference", "memoType", "title", "confidentiality"]
+    },
+    "AdministrativeTask": {
+      "title": "AdministrativeTask",
+      "description": "Tâches administratives et échéances.",
+      "type": "object",
+      "properties": { "code": { "type": "string" }, "title": { "type": "string" }, "service": { "type": "string" }, "status": { "type": "string" } },
+      "required": ["code", "title", "service", "status"]
+    },
+    "AdministrativeMeeting": {
+      "title": "AdministrativeMeeting",
+      "description": "Réunions administratives et convocations.",
+      "type": "object",
+      "properties": { "code": { "type": "string" }, "subject": { "type": "string" }, "meetingDateTime": { "type": "string" }, "status": { "type": "string" } },
+      "required": ["code", "subject", "meetingDateTime", "status"]
+    },
+    "MeetingMinute": {
+      "title": "MeetingMinute",
+      "description": "Procès-verbaux de réunion.",
+      "type": "object",
+      "properties": { "reference": { "type": "string" }, "meetingId": { "type": "string" }, "meetingSubject": { "type": "string" } },
+      "required": ["reference", "meetingId", "meetingSubject"]
+    },
+    "DocumentArchive": {
+      "title": "DocumentArchive",
+      "description": "Archives électroniques non destructives (ajout seul).",
+      "type": "object",
+      "properties": { "reference": { "type": "string" }, "title": { "type": "string" }, "year": { "type": "string" }, "confidentiality": { "type": "string" } },
+      "required": ["reference", "title", "year", "confidentiality"]
+    },
+    "AdminService": {
+      "title": "AdminService",
+      "description": "Structure adaptable des services U.E.M.",
+      "type": "object",
+      "properties": { "name": { "type": "string" }, "headName": { "type": "string" } },
+      "required": ["name", "headName"]
+    },
+    "AdministrativeNotification": {
+      "title": "AdministrativeNotification",
+      "description": "Notifications administratives ciblées.",
+      "type": "object",
+      "properties": { "recipientId": { "type": "string" }, "eventType": { "type": "string" }, "title": { "type": "string" }, "read": { "type": "boolean" } },
+      "required": ["recipientId", "eventType", "title", "read"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Journal d'audit administratif immuable.",
+      "type": "object",
+      "properties": { "actorId": { "type": "string" }, "actorName": { "type": "string" }, "action": { "type": "string" }, "summary": { "type": "string" } },
+      "required": ["actorId", "actorName", "action", "summary"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Comptes et rôles utilisateurs." },
+    "/users/{userId}/private/{infoId}": { "schema": { "$ref": "#/entities/UserPrivateInfo" }, "description": "PII privée isolée." },
+    "/admins/{userId}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Registre RBAC vérifié côté serveur." },
+    "/professionals/{professionalId}": { "schema": { "$ref": "#/entities/Professional" }, "description": "Profils professionnels de santé." },
+    "/establishments/{establishmentId}": { "schema": { "$ref": "#/entities/Establishment" }, "description": "Établissements de soins." },
+    "/students/{studentId}": { "schema": { "$ref": "#/entities/Student" }, "description": "Étudiants et stagiaires." },
+    "/jobOffers/{offerId}": { "schema": { "$ref": "#/entities/JobOffer" }, "description": "Offres d'emploi médicales." },
+    "/applications/{applicationId}": { "schema": { "$ref": "#/entities/Application" }, "description": "Candidatures." },
+    "/recruitments/{recruitmentId}": { "schema": { "$ref": "#/entities/Recruitment" }, "description": "Demandes de recrutement." },
+    "/placements/{placementId}": { "schema": { "$ref": "#/entities/Placement" }, "description": "Placements et affectations." },
+    "/interviews/{interviewId}": { "schema": { "$ref": "#/entities/Interview" }, "description": "Entretiens de recrutement planifiés." },
+    "/follow_ups/{followUpId}": { "schema": { "$ref": "#/entities/FollowUp" }, "description": "Suivis post-placement." },
+    "/replacementRequests/{replacementId}": { "schema": { "$ref": "#/entities/ReplacementRequest" }, "description": "Demandes de remplacement." },
+    "/contracts/{contractId}": { "schema": { "$ref": "#/entities/Contract" }, "description": "Contrats." },
+    "/trainingPrograms/{programId}": { "schema": { "$ref": "#/entities/TrainingProgram" }, "description": "Programmes de formation." },
+    "/trainingEnrollments/{enrollmentId}": { "schema": { "$ref": "#/entities/TrainingEnrollment" }, "description": "Inscriptions aux formations." },
+    "/internships/{internshipId}": { "schema": { "$ref": "#/entities/Internship" }, "description": "Stages." },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/Payment" }, "description": "Contributions financières (accès restreint)." },
+    "/placementContributions/{contributionId}": { "schema": { "$ref": "#/entities/PlacementContribution" }, "description": "Contributions de placement 15% sur 6 mois (accès restreint Finance)." },
+    "/financialTransactions/{transactionId}": { "schema": { "$ref": "#/entities/FinancialTransaction" }, "description": "Comptabilité et dépenses (accès restreint)." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "Notifications utilisateurs." },
+    "/messages/{messageId}": { "schema": { "$ref": "#/entities/Message" }, "description": "Messagerie interne." },
+    "/partnerships/{partnershipId}": { "schema": { "$ref": "#/entities/Partnership" }, "description": "Partenariats." },
+    "/evaluations/{evaluationId}": { "schema": { "$ref": "#/entities/Evaluation" }, "description": "Évaluations." },
+    "/documents/{documentId}": { "schema": { "$ref": "#/entities/DocumentRecord" }, "description": "Documents protégés." },
+    "/claims/{claimId}": { "schema": { "$ref": "#/entities/Claim" }, "description": "Réclamations." },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Journal d'audit immuable." },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/Setting" }, "description": "Paramètres généraux." },
+    "/training_programs/{programId}": { "schema": { "$ref": "#/entities/TrainingProgramV2" }, "description": "Programmes de formation complets (Prompt 5)." },
+    "/training_domains/{domainId}": { "schema": { "$ref": "#/entities/TrainingDomain" }, "description": "Domaines de formation." },
+    "/trainers/{trainerId}": { "schema": { "$ref": "#/entities/Trainer" }, "description": "Base de données des formateurs." },
+    "/training_registrations/{regId}": { "schema": { "$ref": "#/entities/TrainingRegistration" }, "description": "Inscriptions des participants." },
+    "/training_sessions/{sessionId}": { "schema": { "$ref": "#/entities/TrainingSession" }, "description": "Sessions de formation." },
+    "/training_schedule/{scheduleId}": { "schema": { "$ref": "#/entities/TrainingSchedule" }, "description": "Calendrier et emploi du temps." },
+    "/training_resources/{resourceId}": { "schema": { "$ref": "#/entities/TrainingResource" }, "description": "Supports pédagogiques." },
+    "/attendance_records/{attendanceId}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Suivi des présences." },
+    "/training_assessments/{assessmentId}": { "schema": { "$ref": "#/entities/TrainingAssessment" }, "description": "Évaluations pédagogiques." },
+    "/training_results/{resultId}": { "schema": { "$ref": "#/entities/TrainingResult" }, "description": "Résultats validés pédagogiquement." },
+    "/practical_internships/{internshipId}": { "schema": { "$ref": "#/entities/PracticalInternship" }, "description": "Stages pratiques." },
+    "/training_certificates/{certNumber}": { "schema": { "$ref": "#/entities/TrainingCertificate" }, "description": "Attestations vérifiables par code unique / QR." },
+    "/training_payments/{paymentId}": { "schema": { "$ref": "#/entities/TrainingPayment" }, "description": "Paiements formation (Finance/Direction uniquement)." },
+    "/training_notifications/{notifId}": { "schema": { "$ref": "#/entities/TrainingNotification" }, "description": "Notifications de formation." },
+    "/administrative_documents/{docId}": { "schema": { "$ref": "#/entities/AdministrativeDocument" }, "description": "Documents officiels U.E.M. avec niveaux de confidentialité." },
+    "/document_categories/{catId}": { "schema": { "$ref": "#/entities/DocumentCategory" }, "description": "Catégories documentaires." },
+    "/contract_templates/{tplId}": { "schema": { "$ref": "#/entities/ContractTemplate" }, "description": "Modèles contractuels protégés." },
+    "/contract_signatures/{sigId}": { "schema": { "$ref": "#/entities/ContractSignature" }, "description": "Suivi des signatures contractuelles." },
+    "/partners/{partnerId}": { "schema": { "$ref": "#/entities/Partner" }, "description": "Partenaires institutionnels." },
+    "/partnership_agreements/{agrId}": { "schema": { "$ref": "#/entities/PartnershipAgreement" }, "description": "Conventions de partenariat." },
+    "/partnership_activities/{actId}": { "schema": { "$ref": "#/entities/PartnershipActivity" }, "description": "Activités et comptes rendus partenaires." },
+    "/incoming_mail/{mailId}": { "schema": { "$ref": "#/entities/IncomingMail" }, "description": "Courriers entrants." },
+    "/outgoing_mail/{mailId}": { "schema": { "$ref": "#/entities/OutgoingMail" }, "description": "Courriers sortants." },
+    "/internal_memos/{memoId}": { "schema": { "$ref": "#/entities/InternalMemo" }, "description": "Notes de service et décisions internes." },
+    "/administrative_tasks/{taskId}": { "schema": { "$ref": "#/entities/AdministrativeTask" }, "description": "Tâches administratives." },
+    "/administrative_meetings/{mtgId}": { "schema": { "$ref": "#/entities/AdministrativeMeeting" }, "description": "Réunions administratives." },
+    "/meeting_minutes/{minId}": { "schema": { "$ref": "#/entities/MeetingMinute" }, "description": "Procès-verbaux de réunion." },
+    "/document_archives/{arcId}": { "schema": { "$ref": "#/entities/DocumentArchive" }, "description": "Archives électroniques (ajout seul)." },
+    "/admin_services/{serviceId}": { "schema": { "$ref": "#/entities/AdminService" }, "description": "Services administratifs U.E.M." },
+    "/administrative_notifications/{notifId}": { "schema": { "$ref": "#/entities/AdministrativeNotification" }, "description": "Notifications administratives." },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AdminAuditLog" }, "description": "Journal d'audit administratif immuable." }
+  }
+}

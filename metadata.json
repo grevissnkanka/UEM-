@@ -1,0 +1,6 @@
+{
+  "name": "U.E.M. — Unité d'Emploi Médical",
+  "description": "Plateforme professionnelle de recrutement, placement, formation continue, stages et gestion RH du secteur médical en République démocratique du Congo. Ensemble, valorisons notre domaine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

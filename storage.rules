@@ -1,0 +1,203 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapSuperAdmin() {
+      return isVerified()
+        && request.auth.token.email == 'unitedemploimedicaluem@gmail.com';
+    }
+
+    function isValidRole(roles) {
+      return isVerified()
+        && firestore.exists(/databases/ai-studio-f8a8a654-3d8e-4d4a-80b8-485cbae431ea/documents/users/$(request.auth.uid))
+        && firestore.get(/databases/ai-studio-f8a8a654-3d8e-4d4a-80b8-485cbae431ea/documents/users/$(request.auth.uid)).data.role in roles
+        && firestore.get(/databases/ai-studio-f8a8a654-3d8e-4d4a-80b8-485cbae431ea/documents/users/$(request.auth.uid)).data.status in ['pending', 'active', 'verified'];
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/(jpeg|png|webp|gif)');
+    }
+
+    function isAllowedDocument() {
+      return request.resource.contentType.matches('application/pdf')
+        || request.resource.contentType.matches('image/(jpeg|png|webp)')
+        || request.resource.contentType.matches('application/msword')
+        || request.resource.contentType.matches('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    }
+
+    // Profile avatars: owner upload (max 2 MB, image only), authenticated read
+    match /avatars/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isVerified()
+        && request.auth.uid == userId
+        && request.resource.size <= 2 * 1024 * 1024
+        && isImage();
+      allow delete: if isVerified()
+        && (request.auth.uid == userId || isBootstrapSuperAdmin());
+    }
+
+    // Authorized documents (CV, diplomas, contracts): owner or HR/Direction
+    match /documents/{ownerId}/{fileName} {
+      allow read: if isVerified()
+        && (request.auth.uid == ownerId
+            || isBootstrapSuperAdmin()
+            || isValidRole(['super_admin', 'direction_generale', 'direction_administrative', 'admin_rh', 'responsable_recrutement', 'responsable_formation', 'agent_administratif']));
+      allow create, update: if isVerified()
+        && (request.auth.uid == ownerId || isBootstrapSuperAdmin())
+        && request.resource.size <= 10 * 1024 * 1024
+        && isAllowedDocument();
+      allow delete: if isVerified()
+        && (request.auth.uid == ownerId || isBootstrapSuperAdmin());
+    }
+
+    // Official branding assets: public read, Super Admin write
+    match /branding/{fileName} {
+      allow read: if true;
+      allow write: if isBootstrapSuperAdmin()
+        && request.resource.size <= 2 * 1024 * 1024
+        && isImage();
+    }
+
+    function isAllowedTrainingResource() {
+      return isAllowedDocument()
+        || request.resource.contentType.matches('application/vnd\\.ms-powerpoint')
+        || request.resource.contentType.matches('application/vnd\\.openxmlformats-officedocument\\.presentationml\\.presentation')
+        || request.resource.contentType.matches('application/vnd\\.ms-excel')
+        || request.resource.contentType.matches('application/vnd\\.openxmlformats-officedocument\\.spreadsheetml\\.sheet')
+        || request.resource.contentType.matches('video/(mp4|webm)');
+    }
+
+    // Training resources: authenticated read, owner/pedagogical staff write (max 10 MB)
+    match /training_resources/{ownerId}/{fileName} {
+      allow read: if isSignedIn();
+      allow create, update: if isVerified()
+        && (request.auth.uid == ownerId || isBootstrapSuperAdmin() || isValidRole(['super_admin', 'direction_generale', 'admin_rh', 'responsable_formation']))
+        && request.resource.size <= 10 * 1024 * 1024
+        && isAllowedTrainingResource();
+      allow delete: if isVerified()
+        && (request.auth.uid == ownerId || isBootstrapSuperAdmin() || isValidRole(['super_admin', 'direction_generale', 'responsable_formation']));
+    }
+
+    // Trainer photos & supporting docs
+    match /trainers/{ownerId}/{fileName} {
+      allow read: if isVerified()
+        && (request.auth.uid == ownerId || isBootstrapSuperAdmin() || isValidRole(['super_admin', 'direction_generale', 'direction_administrative', 'admin_rh', 'responsable_formation', 'agent_administratif']));
+      allow create, update: if isVerified()
+        && (request.auth.uid == ownerId || isBootstrapSuperAdmin() || isValidRole(['super_admin', 'direction_generale', 'admin_rh', 'responsable_formation']))
+        && request.resource.size <= 10 * 1024 * 1024
+        && isAllowedDocument();
+      allow delete: if isVerified()
+        && (request.auth.uid == ownerId || isBootstrapSuperAdmin());
+    }
+
+    // Participant registration photos & supporting docs
+    match /training_registrations/{ownerId}/{fileName} {
+      allow read: if isVerified()
+        && (request.auth.uid == ownerId || isBootstrapSuperAdmin() || isValidRole(['super_admin', 'direction_generale', 'direction_administrative', 'admin_rh', 'responsable_formation', 'agent_administratif']));
+      allow create, update: if isVerified()
+        && (request.auth.uid == ownerId || isBootstrapSuperAdmin())
+        && request.resource.size <= 10 * 1024 * 1024
+        && isAllowedDocument();
+      allow delete: if isVerified()
+        && (request.auth.uid == ownerId || isBootstrapSuperAdmin());
+    }
+
+    function isAllowedAdminFile() {
+      return isAllowedDocument()
+        || request.resource.contentType.matches('application/vnd\\.ms-powerpoint')
+        || request.resource.contentType.matches('application/vnd\\.openxmlformats-officedocument\\.presentationml\\.presentation')
+        || request.resource.contentType.matches('application/vnd\\.ms-excel')
+        || request.resource.contentType.matches('application/vnd\\.openxmlformats-officedocument\\.spreadsheetml\\.sheet');
+    }
+
+    function isAdminStaff() {
+      return isBootstrapSuperAdmin()
+        || isValidRole([
+          'super_admin', 'direction_generale', 'direction_administrative',
+          'admin_rh', 'responsable_recrutement', 'responsable_formation',
+          'direction_financiere', 'agent_administratif'
+        ]);
+    }
+
+    function isAdminDirection() {
+      return isBootstrapSuperAdmin()
+        || isValidRole(['super_admin', 'direction_generale', 'direction_administrative']);
+    }
+
+    // Prompt 6 Administrative Suite Storage folders (max 10 MB, PDF/image/Office)
+    match /admin_documents/{ownerId}/{fileName} {
+      allow read: if isAdminStaff();
+      allow create, update: if isVerified()
+        && isAdminStaff()
+        && request.resource.size <= 10 * 1024 * 1024
+        && isAllowedAdminFile();
+      allow delete: if isAdminDirection();
+    }
+
+    match /contracts/{ownerId}/{fileName} {
+      allow read: if isAdminStaff();
+      allow create, update: if isVerified()
+        && isAdminStaff()
+        && request.resource.size <= 10 * 1024 * 1024
+        && isAllowedAdminFile();
+      allow delete: if isAdminDirection();
+    }
+
+    match /partners/{ownerId}/{fileName} {
+      allow read: if isAdminStaff();
+      allow create, update: if isVerified()
+        && isAdminStaff()
+        && request.resource.size <= 10 * 1024 * 1024
+        && isAllowedAdminFile();
+      allow delete: if isAdminDirection();
+    }
+
+    match /incoming_mail/{ownerId}/{fileName} {
+      allow read: if isAdminStaff();
+      allow create, update: if isVerified()
+        && isAdminStaff()
+        && request.resource.size <= 10 * 1024 * 1024
+        && isAllowedAdminFile();
+      allow delete: if isAdminDirection();
+    }
+
+    match /outgoing_mail/{ownerId}/{fileName} {
+      allow read: if isAdminStaff();
+      allow create, update: if isVerified()
+        && isAdminStaff()
+        && request.resource.size <= 10 * 1024 * 1024
+        && isAllowedAdminFile();
+      allow delete: if isAdminDirection();
+    }
+
+    match /administrative_tasks/{ownerId}/{fileName} {
+      allow read: if isAdminStaff();
+      allow create, update: if isVerified()
+        && isAdminStaff()
+        && request.resource.size <= 10 * 1024 * 1024
+        && isAllowedAdminFile();
+      allow delete: if isAdminDirection();
+    }
+
+    match /administrative_meetings/{ownerId}/{fileName} {
+      allow read: if isAdminStaff();
+      allow create, update: if isVerified()
+        && isAdminStaff()
+        && request.resource.size <= 10 * 1024 * 1024
+        && isAllowedAdminFile();
+      allow delete: if isAdminDirection();
+    }
+  }
+}
